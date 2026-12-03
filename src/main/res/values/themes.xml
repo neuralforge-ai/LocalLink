@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme for LIGHT mode. DayNight parent lets Android switch light/dark automatically. -->
+<resources>
+    <style name="Theme.LocalLink" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorAccent">@color/primary</item>
+        <item name="colorControlNormal">@color/text_secondary</item>
+        <item name="colorControlActivated">@color/primary</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <!-- true = dark icons in the status bar (good on a light background) -->
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.LocalLink.NoActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar" />
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEFAULT (light mode) colours.
+     The same names exist in values-night/colors.xml with dark values. -->
+<resources>
+    <color name="primary">#4F46E5</color>        <!-- main purple-blue: buttons, links, icons -->
+    <color name="primary_dark">#3730A3</color>   <!-- darker shade when a button is pressed -->
+    <color name="primary_soft">#E0E7FF</color>   <!-- light tint behind icons -->
+    <color name="on_primary">#FFFFFF</color>     <!-- text on top of primary (button text) -->
+    <color name="background">#F7F7FB</color>     <!-- screen background -->
+    <color name="surface">#FFFFFF</color>        <!-- cards and input boxes -->
+    <color name="text_primary">#1F2937</color>   <!-- main text -->
+    <color name="text_secondary">#6B7280</color> <!-- hints and subtitles -->
+    <color name="stroke">#E5E7EB</color>         <!-- thin borders -->
+</resources>

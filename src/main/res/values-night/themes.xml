@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme for DARK mode. Same name as the light theme; only the status bar icon setting differs. -->
+<resources>
+    <style name="Theme.LocalLink" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorAccent">@color/primary</item>
+        <item name="colorControlNormal">@color/text_secondary</item>
+        <item name="colorControlActivated">@color/primary</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <!-- false = light icons in the status bar (good on a dark background) -->
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
