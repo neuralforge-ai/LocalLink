@@ -75,4 +75,42 @@ public class DbHelper extends SQLiteOpenHelper {
     }
 
     public void resetData() { onUpgrade(getWritableDatabase(), 1, 1); }
+
+    public void upsert(Provider p) {
+        ContentValues v = new ContentValues();
+        v.put("id", p.id);
+        v.put("name", p.name);
+        v.put("category", p.category);
+        v.put("phone", p.phone);
+        v.put("rating", p.rating);
+        v.put("fav", p.favourite ? 1 : 0);
+        getWritableDatabase().insertWithOnConflict(T, null, v, SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    public List<Provider> getByCategory(String category) {
+        List<Provider> list = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT id, name, category, phone, rating, fav FROM " + T
+                        + " WHERE category = ? ORDER BY name",
+                new String[]{category});
+        while (c.moveToNext()) {
+            list.add(new Provider(c.getInt(0), c.getString(1), c.getString(2),
+                    c.getString(3), c.getFloat(4), c.getInt(5) == 1));
+        }
+        c.close();
+        return list;
+    }
+
+    public List<Provider> getAllProviders() {
+        List<Provider> list = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT id, name, category, phone, rating, fav FROM " + T + " ORDER BY name", null);
+        while (c.moveToNext()) {
+            list.add(new Provider(c.getInt(0), c.getString(1), c.getString(2),
+                    c.getString(3), c.getFloat(4), c.getInt(5) == 1));
+        }
+        c.close();
+        return list;
+    }
+
 }

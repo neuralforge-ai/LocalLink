@@ -61,6 +61,8 @@ public class ProviderAdapter extends RecyclerView.Adapter<ProviderAdapter.VH> {
             menu.add("Edit").setOnMenuItemClickListener(m -> { showEditDialog(p); return true; });
             menu.add("Delete").setOnMenuItemClickListener(m -> {
                 db.delete(p.id);
+                com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                        .collection("providers").document(String.valueOf(p.id)).delete();
                 Toast.makeText(ctx, "Deleted " + p.name, Toast.LENGTH_SHORT).show();
                 onChanged.run();
                 return true;

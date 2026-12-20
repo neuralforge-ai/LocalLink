@@ -3,6 +3,8 @@ package com.example.locallink;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.EditText;
@@ -21,6 +23,15 @@ import androidx.viewpager2.widget.ViewPager2;
 import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.Executors;
 
 /** Hub screen: Navigation Drawer + Options Menu + Tabs (All / Favourites). */
 public class MainActivity extends AppCompatActivity {
@@ -84,6 +95,14 @@ public class MainActivity extends AppCompatActivity {
                     .setMessage("Nearby Services Finder\nAssignment 3 prototype").setPositiveButton("OK", null).show();
             return true;
         }
+        else if (id == R.id.action_fetch_web) {
+            fetchFromWeb();
+            return true;
+        }
+        else if (id == R.id.action_sync) {
+            new SyncManager(this).sync(() -> recreate());
+            return true;
+        }
         return super.onOptionsItemSelected(item);
     }
 
@@ -112,10 +131,18 @@ public class MainActivity extends AppCompatActivity {
         else if (id == R.id.nav_favourites) pager.setCurrentItem(1);
         else if (id == R.id.nav_categories) startActivity(new Intent(this, HomeActivity.class));
         else if (id == R.id.nav_profile) {
+            UserStore store = new UserStore(this);
+            String email = store.getSessionEmail();
             Intent i = new Intent(this, ProfileActivity.class);
-            if (getIntent().getExtras() != null) i.putExtras(getIntent().getExtras()); // name, email, role
+            i.putExtra(Extras.NAME, store.getName(email));
+            i.putExtra(Extras.EMAIL, email);
+            i.putExtra(Extras.ROLE, store.getRole(email));
             startActivity(i);
-        } else if (id == R.id.nav_logout) {
+        }
+        else if (id == R.id.nav_browser) {
+            startActivity(new Intent(this, WebViewActivity.class));
+        }
+        else if (id == R.id.nav_logout) {
             new UserStore(this).logout();
             Toast.makeText(this, R.string.toast_logged_out, Toast.LENGTH_SHORT).show();
             Intent i = new Intent(this, LoginActivity.class);
@@ -129,5 +156,37 @@ public class MainActivity extends AppCompatActivity {
     @Override public void onBackPressed() {
         if (drawer.isDrawerOpen(GravityCompat.START)) drawer.closeDrawer(GravityCompat.START);
         else super.onBackPressed();
+    }
+    private void fetchFromWeb() {
+        Toast.makeText(this, "Fetching...", Toast.LENGTH_SHORT).show();
+        final String[] cats = {"Electrician", "Plumber", "Mechanic", "Tailor", "Home Tutor"};
+        Handler ui = new Handler(Looper.getMainLooper());
+        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                HttpURLConnection c = (HttpURLConnection)
+                        new URL("https://jsonplaceholder.typicode.com/users").openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(8000);
+                BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                br.close();
+
+                JSONArray arr = new JSONArray(sb.toString());
+                DbHelper db = new DbHelper(this);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject o = arr.getJSONObject(i);
+                    db.upsert(new Provider(1000 + o.getInt("id"), o.getString("name"),
+                            cats[i % cats.length], o.getString("phone"), 4.0f, false));
+                }
+                ui.post(() -> {
+                    Toast.makeText(this, "Loaded " + arr.length() + " providers from web", Toast.LENGTH_SHORT).show();
+                    recreate();
+                });
+            } catch (Exception e) {
+                ui.post(() -> Toast.makeText(this, "Network error: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        });
     }
 }
